@@ -21,7 +21,7 @@ describe('home page', () => {
     const featuredLink = within(featured).getByRole('link');
     expect(featuredLink).toHaveAttribute('href', '/books/the-remains-of-the-day');
     expect(featuredLink).toHaveAccessibleName(
-      'Read the note on The Remains of the Day by Kazuo Ishiguro',
+      /The Remains of the Day[\s\S]*Kazuo Ishiguro[\s\S]*Read the note/,
     );
 
     expect(

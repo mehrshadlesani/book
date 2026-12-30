@@ -5,7 +5,16 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'coverage', 'scripts'] },
+  {
+    ignores: [
+      'dist',
+      'node_modules',
+      '.ssr',
+      'coverage',
+      'playwright-report',
+      'test-results',
+    ],
+  },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -29,6 +38,21 @@ export default tseslint.config(
     files: ['src/entry-server.tsx'],
     rules: {
       'react-refresh/only-export-components': 'off',
+    },
+  },
+  {
+    files: ['scripts/**/*.mjs', 'eslint.config.js'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: globals.node,
+    },
+  },
+  {
+    files: ['vite.config.ts', 'playwright.config.ts', 'tests/**/*.ts'],
+    languageOptions: {
+      globals: globals.node,
     },
   },
 );

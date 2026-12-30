@@ -69,7 +69,6 @@ export function HomePage() {
               <Link
                 className="home-featured__card"
                 to={`/books/${featuredBook.slug}`}
-                aria-label={`Read the note on ${featuredBook.title} by ${featuredBook.author}`}
               >
                 <span className="home-featured__cover">
                   <BookCover book={featuredBook} />
