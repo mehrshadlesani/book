@@ -4,6 +4,7 @@ import { BookCover } from '../components/BookCover';
 import { books, categories, featuredSlug, shelves } from '../data/books';
 import { countByCategory, formatYear, getBookBySlug, getCategory } from '../lib/catalog';
 import { useLibrary } from '../lib/libraryContext';
+import { homeMeta } from '../lib/meta';
 import { usePageMeta } from '../lib/usePageMeta';
 import '../styles/page.css';
 import './HomePage.css';
@@ -28,10 +29,7 @@ const points = [
 ];
 
 export function HomePage() {
-  usePageMeta(
-    'Quire — A curated book catalogue',
-    'Quire is a hand-picked catalogue of forty-nine books across fiction, poetry, ideas, science, history, and memoir. Search titles and authors, browse by shelf, and keep a private reading list in your browser.',
-  );
+  usePageMeta(homeMeta());
   const { recentlyViewed } = useLibrary();
 
   const recentBooks = recentlyViewed.flatMap((slug) => {

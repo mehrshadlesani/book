@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { BookCover } from '../components/BookCover';
 import { formatYear, getBookBySlug, getCategory } from '../lib/catalog';
 import { useLibrary } from '../lib/libraryContext';
+import { readingListMeta } from '../lib/meta';
 import {
   READING_STATUSES,
   countByStatus,
@@ -18,10 +19,7 @@ import './ReadingListPage.css';
 type StatusFilter = ReadingStatus | 'all';
 
 export function ReadingListPage() {
-  usePageMeta(
-    'Reading list — Quire',
-    'Books you have saved in Quire, with where you are in each. The list lives in this browser only.',
-  );
+  usePageMeta(readingListMeta());
 
   const { readingList, storageAvailable, setStatus, removeFromList } = useLibrary();
   const [searchParams] = useSearchParams();

@@ -4,6 +4,7 @@ import { BookCard } from '../components/BookCard';
 import { BookCover } from '../components/BookCover';
 import { formatYear, getBookBySlug, getCategory, getRelatedBooks } from '../lib/catalog';
 import { useLibrary } from '../lib/libraryContext';
+import { bookMeta, bookNotFoundMeta } from '../lib/meta';
 import { READING_STATUSES } from '../lib/readingList';
 import { usePageMeta } from '../lib/usePageMeta';
 import '../styles/page.css';
@@ -19,10 +20,7 @@ export function BookDetailPage() {
   const book = slug ? getBookBySlug(slug) : undefined;
   const category = book ? getCategory(book.category) : undefined;
 
-  usePageMeta(
-    book ? `${book.title} by ${book.author} — Quire` : 'Book not found — Quire',
-    book?.blurb ?? 'That address does not match a book in the Quire catalogue.',
-  );
+  usePageMeta(book ? bookMeta(book) : bookNotFoundMeta());
 
   const { getStatus, setStatus, removeFromList, recordVisit } = useLibrary();
   const visitedSlug = book?.slug;

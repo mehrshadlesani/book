@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { books, categories } from '../data/books';
+import { aboutMeta } from '../lib/meta';
 import { usePageMeta } from '../lib/usePageMeta';
 import '../styles/page.css';
 import './AboutPage.css';
@@ -17,10 +18,7 @@ const facts = [
 ];
 
 export function AboutPage() {
-  usePageMeta(
-    'About Quire — how this catalogue is made',
-    'What Quire is, how the forty-nine books were chosen, what works and what does not, and the typefaces and tools behind the site.',
-  );
+  usePageMeta(aboutMeta());
 
   return (
     <div className="container about">

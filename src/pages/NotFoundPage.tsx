@@ -1,13 +1,11 @@
 import { Link } from 'react-router-dom';
+import { notFoundMeta } from '../lib/meta';
 import { usePageMeta } from '../lib/usePageMeta';
 import '../styles/page.css';
 import './NotFoundPage.css';
 
 export function NotFoundPage() {
-  usePageMeta(
-    'Page not found — Quire',
-    'That address does not match a page in the Quire book catalogue.',
-  );
+  usePageMeta(notFoundMeta());
 
   return (
     <div className="container">

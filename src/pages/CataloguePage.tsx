@@ -14,6 +14,7 @@ import {
   type CategoryFilter,
   type SortKey,
 } from '../lib/catalog';
+import { catalogueMeta } from '../lib/meta';
 import { usePageMeta } from '../lib/usePageMeta';
 import '../styles/forms.css';
 import '../styles/page.css';
@@ -22,10 +23,7 @@ import './CataloguePage.css';
 const categoryCounts = countByCategory(books);
 
 export function CataloguePage() {
-  usePageMeta(
-    'Catalogue — Quire',
-    'Search and browse all forty-nine books in Quire by shelf, title, author, and publication year.',
-  );
+  usePageMeta(catalogueMeta());
 
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
