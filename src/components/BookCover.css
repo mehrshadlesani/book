@@ -1,0 +1,160 @@
+.book-cover {
+  --cover-bg: #244c3a;
+  --cover-ink: #f4f0e4;
+  --cover-accent: #d9b36c;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  padding: 8.5% 8% 8% 10.5%;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--cover-bg);
+  color: var(--cover-ink);
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-cover);
+  container-type: inline-size;
+  transition: var(--transition-cover);
+}
+
+/* Faint fold near the spine so the rectangle reads as a physical object. */
+.book-cover::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 5%;
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.3),
+    rgba(0, 0, 0, 0.08) 55%,
+    rgba(255, 255, 255, 0.09)
+  );
+  pointer-events: none;
+}
+
+.book-cover__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+  padding-bottom: 3.4cqw;
+  border-bottom: 1px solid color-mix(in srgb, var(--cover-ink) 34%, transparent);
+}
+
+.book-cover__imprint,
+.book-cover__year {
+  font-family: var(--font-sans);
+  font-size: clamp(0.4rem, 3.7cqw, 0.72rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.book-cover__year {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+}
+
+.book-cover__title {
+  margin-block: auto;
+  padding-block: 7cqw;
+  font-family: var(--font-display);
+  font-size: clamp(0.55rem, 13cqw, 2.15rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.book-cover--tight .book-cover__title {
+  font-size: clamp(0.5rem, 11.2cqw, 1.9rem);
+}
+
+.book-cover--dense .book-cover__title {
+  font-size: clamp(0.45rem, 9.6cqw, 1.65rem);
+  line-height: 1.1;
+}
+
+.book-cover__author {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding-top: 3.4cqw;
+  border-top: 1px solid color-mix(in srgb, var(--cover-ink) 34%, transparent);
+  font-family: var(--font-sans);
+  font-size: clamp(0.4rem, 3.9cqw, 0.78rem);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+.book-cover__author::before {
+  content: '';
+  flex: none;
+  width: 1.4cqw;
+  height: 1.4cqw;
+  min-width: 3px;
+  min-height: 3px;
+  background: var(--cover-accent);
+  transform: rotate(45deg);
+}
+
+/* Eight colourways of one cover system */
+
+.book-cover--forest {
+  --cover-bg: #244c3a;
+  --cover-ink: #f4f0e4;
+  --cover-accent: #d9b36c;
+}
+
+.book-cover--linen {
+  --cover-bg: #efe9da;
+  --cover-ink: #26221b;
+  --cover-accent: #a64b32;
+}
+
+.book-cover--rust {
+  --cover-bg: #a64b32;
+  --cover-ink: #f8f2e8;
+  --cover-accent: #e7c391;
+}
+
+.book-cover--midnight {
+  --cover-bg: #1e2b3a;
+  --cover-ink: #f0ede4;
+  --cover-accent: #d9a15b;
+}
+
+.book-cover--ochre {
+  --cover-bg: #d9b36c;
+  --cover-ink: #231f17;
+  --cover-accent: #7a2e1e;
+}
+
+.book-cover--slate {
+  --cover-bg: #4b5a57;
+  --cover-ink: #f2efe6;
+  --cover-accent: #e0c08a;
+}
+
+.book-cover--plum {
+  --cover-bg: #5a3a44;
+  --cover-ink: #f7eee9;
+  --cover-accent: #e3b98a;
+}
+
+.book-cover--ink {
+  --cover-bg: #24211d;
+  --cover-ink: #efeae0;
+  --cover-accent: #c98b4b;
+}

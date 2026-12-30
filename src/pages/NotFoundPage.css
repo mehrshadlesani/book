@@ -1,0 +1,30 @@
+.not-found {
+  max-width: 38rem;
+  padding-top: var(--space-8);
+}
+
+.not-found__code {
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 16vw, 8rem);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: #758c81;
+  user-select: none;
+}
+
+.not-found .eyebrow {
+  margin-top: var(--space-5);
+  margin-bottom: var(--space-3);
+}
+
+.not-found__lead {
+  margin-top: var(--space-4);
+}
+
+.not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}

@@ -1,0 +1,58 @@
+/* Shared form controls: labels and selects */
+
+.field-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.select-wrap {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.select-wrap::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 0.95rem;
+  top: 50%;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-right: 1.5px solid var(--ink-soft);
+  border-bottom: 1.5px solid var(--ink-soft);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.45rem 2.6rem 0.45rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: var(--transition-colors);
+}
+
+.select:hover {
+  border-color: var(--ink-soft);
+}
+
+.select--compact {
+  min-height: 2.5rem;
+  padding-block: 0.35rem;
+  padding-inline-start: 0.7rem;
+  padding-inline-end: 2.25rem;
+}
