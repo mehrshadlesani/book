@@ -96,7 +96,7 @@ src/
   test/                setup.ts, renderApp.tsx
   App.tsx              Routes
   App.test.tsx         Integration tests across the real router and provider
-scripts/postbuild.mjs  Preloads above-the-fold fonts, writes 404.html and .nojekyll
+scripts/postbuild.mjs  Preloads fonts, writes per-route shells, 404.html, and .nojekyll
 ```
 
 ### How the catalogue state works
@@ -134,10 +134,15 @@ rather than crashing the page.
 - **Accessibility audit:** axe-core (WCAG 2.0–2.2 A/AA + best practices) reports **0 violations**
   across 20 page states (desktop and mobile, including filled and filtered reading-list views).
 - **Lighthouse** (local production preview, mobile and desktop): **100** in Performance,
-  Accessibility, Best Practices, and SEO on the nine tested route/viewport combinations.
+  Accessibility, Best Practices, and SEO on the nine tested route/viewport combinations. Against
+  the live GitHub Pages site, five views score **100** in Accessibility, Best Practices, and SEO,
+  with Performance **88–99** under real-network throttling (CLS 0.000–0.090, TBT 0–33 ms).
+- **Live verification:** a Playwright smoke pass on the deployed site checks HTTP statuses, the
+  trailing-slash route shells, assets and preloaded fonts, the search → filter → detail →
+  back-to-results flow, reading-list persistence across cold loads, 404 handling, mobile overflow,
+  and console/network cleanliness.
 
-These numbers were measured locally on a production build; field performance on real networks
-will vary.
+These numbers were measured on a production build; field performance on real networks will vary.
 
 ## Deployment
 
@@ -145,10 +150,12 @@ The app is a static SPA deployed to GitHub Pages under the `/book/` sub-path:
 
 1. `vite.config.ts` sets `base: '/book/'`, and the router uses `import.meta.env.BASE_URL` as its
    `basename`, so links and the favicon resolve under the sub-path while tests keep plain paths.
-2. GitHub Pages has no SPA rewrite rules, so `scripts/postbuild.mjs` copies `dist/index.html` to
-   `dist/404.html`; deep links such as `/book/books/beloved` load the shell and the router takes
-   over. It also writes `.nojekyll` so folders starting with `_` are published, and injects
-   `<link rel="preload">` tags for the hashed font files.
+2. GitHub Pages has no SPA rewrite rules, so `scripts/postbuild.mjs` gives every top-level route
+   and every book its own shell copy (`dist/catalogue/index.html`, `dist/reading-list/index.html`,
+   `dist/about/index.html`, `dist/books/<slug>/index.html`). Pages redirects those deep links to a
+   trailing slash and answers **200**; the router takes over on load. It also copies the shell to
+   `dist/404.html` for unknown paths, writes `.nojekyll` so folders starting with `_` are
+   published, and injects `<link rel="preload">` tags for the hashed font files.
 3. Publish the contents of `dist/` to the `main` branch of a repository named `book` (or serve
    `dist/` from any static host configured for the same base path), then enable Pages.
 
