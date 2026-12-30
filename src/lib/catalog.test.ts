@@ -190,6 +190,15 @@ describe('catalogue URL parameters', () => {
     });
   });
 
+  it('trims padded and whitespace-only queries from the URL', () => {
+    expect(parseCatalogueParams(new URLSearchParams('q=%20%20'))).toEqual({
+      query: '',
+      category: 'all',
+      sort: 'curated',
+    });
+    expect(parseCatalogueParams(new URLSearchParams('q=%20woolf%20')).query).toBe('woolf');
+  });
+
   it('omits defaults and trims the query when building params', () => {
     expect(buildCatalogueSearch({ query: '  woolf  ', category: 'all', sort: 'curated' }).toString()).toBe(
       'q=woolf',

@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { BookCard } from '../components/BookCard';
 import { books, categories } from '../data/books';
@@ -31,12 +31,17 @@ export function CataloguePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = parseCatalogueParams(searchParams);
 
-  // The field keeps a local draft so a trailing space survives while the URL
-  // (and the results) use the trimmed value. When the URL changes from outside
-  // — Back, a home-page category link, "Clear all filters" — the draft no
-  // longer matches its base and the field falls back to the URL value.
-  const [queryDraft, setQueryDraft] = useState({ value: filters.query, base: filters.query });
-  const queryValue = queryDraft.base === filters.query ? queryDraft.value : filters.query;
+  // The field keeps its own draft while focused so a trailing space survives
+  // typing, while the URL (and the results) hold the trimmed value. Whenever
+  // the URL changes from outside — Back, a category link, "Clear all filters"
+  // — the draft is resynced, but only once the field is no longer being typed
+  // in, so fast keystrokes are never overwritten by a URL update in flight.
+  const [queryDraft, setQueryDraft] = useState(filters.query);
+  const searchFocused = useRef(false);
+
+  useEffect(() => {
+    if (!searchFocused.current) setQueryDraft(filters.query);
+  }, [filters.query]);
 
   const results = sortBooks(
     filterBooks(books, { query: filters.query, category: filters.category }),
@@ -44,25 +49,40 @@ export function CataloguePage() {
   );
   const hasFilters = filters.query !== '' || filters.category !== ALL_CATEGORIES;
 
-  const commitFilters = (patch: Partial<CatalogueFilters>, options?: { replace?: boolean }) => {
-    const next = buildCatalogueSearch({ ...filters, ...patch });
-    setSearchParams(next, { replace: options?.replace ?? false });
-  };
+  const commitFilters = useCallback(
+    (patch: Partial<CatalogueFilters>, options?: { replace?: boolean }) => {
+      // Build from the latest URL rather than this render's snapshot: two
+      // commits in one tick (fast typing) would otherwise overwrite each other.
+      setSearchParams(
+        (prev) => buildCatalogueSearch({ ...parseCatalogueParams(prev), ...patch }),
+        { replace: options?.replace ?? false },
+      );
+    },
+    [setSearchParams],
+  );
 
   const handleQueryChange = (event: ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
-    const trimmed = value.trim();
-    setQueryDraft({ value, base: trimmed });
-    if (trimmed !== filters.query) commitFilters({ query: trimmed }, { replace: true });
+    setQueryDraft(value);
+    commitFilters({ query: value.trim() }, { replace: true });
+  };
+
+  const handleSearchFocus = () => {
+    searchFocused.current = true;
+  };
+
+  const handleSearchBlur = () => {
+    searchFocused.current = false;
+    setQueryDraft(filters.query);
   };
 
   const clearQuery = () => {
-    setQueryDraft({ value: '', base: '' });
-    if (filters.query !== '') commitFilters({ query: '' }, { replace: true });
+    setQueryDraft('');
+    commitFilters({ query: '' }, { replace: true });
   };
 
   const clearFilters = () => {
-    setQueryDraft({ value: '', base: '' });
+    setQueryDraft('');
     commitFilters({ query: '', category: ALL_CATEGORIES });
   };
 
@@ -73,6 +93,13 @@ export function CataloguePage() {
   const summary = hasFilters
     ? `Showing ${results.length} of ${books.length} books`
     : `All ${books.length} books`;
+
+  // Announce result counts after typing settles instead of on every keystroke.
+  const [announcedSummary, setAnnouncedSummary] = useState(summary);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setAnnouncedSummary(summary), 400);
+    return () => window.clearTimeout(timer);
+  }, [summary]);
 
   return (
     <div className="catalogue">
@@ -113,14 +140,16 @@ export function CataloguePage() {
                   id="catalogue-search"
                   className="search-field__input"
                   type="search"
-                  value={queryValue}
+                  value={queryDraft}
                   onChange={handleQueryChange}
+                  onFocus={handleSearchFocus}
+                  onBlur={handleSearchBlur}
                   placeholder="Title or author"
                   autoComplete="off"
                   spellCheck={false}
                   enterKeyHint="search"
                 />
-                {queryValue !== '' && (
+                {queryDraft !== '' && (
                   <button
                     type="button"
                     className="search-field__clear"
@@ -187,8 +216,12 @@ export function CataloguePage() {
           </div>
         </section>
 
+        <p className="visually-hidden" role="status" aria-atomic="true">
+          {announcedSummary}
+        </p>
+
         <div className="catalogue-summary">
-          <p className="catalogue-summary__text" role="status">
+          <p className="catalogue-summary__text" data-testid="catalogue-summary">
             {summary}
           </p>
           {hasFilters && (

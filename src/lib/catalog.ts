@@ -24,6 +24,9 @@ const sortIds = new Set<string>(sortOptions.map((option) => option.id));
 
 const ARABIC_DIACRITICS = /[\u064B-\u065F\u0670\u0640]/g;
 
+/** Locale-independent alphabetical order, so sorting matches on every device. */
+const collator = new Intl.Collator('en', { sensitivity: 'base' });
+
 /**
  * Folds a string into a comparable form: strips Latin diacritics, unifies
  * Arabic/Persian letter variants (ي/ی, ك/ک, ة/ه, أ/ا…), maps Persian/Arabic
@@ -83,20 +86,20 @@ export function sortBooks(catalogue: Book[], sort: SortKey): Book[] {
     case 'title':
       return sorted.sort(
         (a, b) =>
-          normalizeText(sortTitle(a.title)).localeCompare(normalizeText(sortTitle(b.title))) ||
-          a.author.localeCompare(b.author),
+          collator.compare(normalizeText(sortTitle(a.title)), normalizeText(sortTitle(b.title))) ||
+          collator.compare(a.author, b.author),
       );
     case 'author':
       return sorted.sort(
         (a, b) =>
-          normalizeText(a.author).localeCompare(normalizeText(b.author)) ||
+          collator.compare(normalizeText(a.author), normalizeText(b.author)) ||
           a.year - b.year ||
-          a.title.localeCompare(b.title),
+          collator.compare(a.title, b.title),
       );
     case 'newest':
-      return sorted.sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));
+      return sorted.sort((a, b) => b.year - a.year || collator.compare(a.title, b.title));
     case 'oldest':
-      return sorted.sort((a, b) => a.year - b.year || a.title.localeCompare(b.title));
+      return sorted.sort((a, b) => a.year - b.year || collator.compare(a.title, b.title));
     case 'curated':
     default:
       return sorted;
@@ -112,7 +115,7 @@ export function getRelatedBooks(book: Book, catalogue: Book[] = books, limit = 4
       return (
         sameAuthorA - sameAuthorB ||
         Math.abs(a.year - book.year) - Math.abs(b.year - book.year) ||
-        a.title.localeCompare(b.title)
+        collator.compare(a.title, b.title)
       );
     })
     .slice(0, limit);
@@ -128,7 +131,7 @@ export function parseCatalogueParams(params: URLSearchParams): CatalogueFilters 
   const rawCategory = params.get('category') ?? ALL_CATEGORIES;
   const rawSort = params.get('sort') ?? 'curated';
   return {
-    query: params.get('q') ?? '',
+    query: (params.get('q') ?? '').trim(),
     category: categoryIds.has(rawCategory) ? (rawCategory as CategoryId) : ALL_CATEGORIES,
     sort: sortIds.has(rawSort) ? (rawSort as SortKey) : 'curated',
   };

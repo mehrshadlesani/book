@@ -21,11 +21,13 @@ function resolveStore(): { store: KeyValueStore; persistent: boolean } {
   return browser ? { store: browser, persistent: true } : { store: createMemoryStore(), persistent: false };
 }
 
-function persist(store: KeyValueStore, key: string, value: string): void {
+function persist(store: KeyValueStore, key: string, value: string): boolean {
   try {
     store.setItem(key, value);
+    return true;
   } catch {
     // Quota exceeded or storage revoked mid-session: keep working from memory.
+    return false;
   }
 }
 
@@ -37,14 +39,41 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const [recentlyViewed, setRecentlyViewed] = useState<string[]>(() =>
     parseRecent(store.getItem(RECENT_KEY), knownSlugs),
   );
+  const [persistFailed, setPersistFailed] = useState(false);
 
   useEffect(() => {
-    persist(store, READING_LIST_KEY, serializeReadingList(readingList));
+    if (!persist(store, READING_LIST_KEY, serializeReadingList(readingList))) {
+      // Reporting the failed write is the purpose of this effect; the extra
+      // render only happens when storage is full or revoked mid-session.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPersistFailed(true);
+    }
   }, [store, readingList]);
 
   useEffect(() => {
-    persist(store, RECENT_KEY, serializeRecent(recentlyViewed));
+    if (!persist(store, RECENT_KEY, serializeRecent(recentlyViewed))) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPersistFailed(true);
+    }
   }, [store, recentlyViewed]);
+
+  // Another tab wrote saved data: adopt it so this tab's next edit is not
+  // written on top of a stale copy (which would silently drop the other tab's
+  // changes). A null key means the other tab called localStorage.clear().
+  useEffect(() => {
+    if (!persistent) return;
+    const handleStorage = (event: StorageEvent) => {
+      if (event.storageArea !== store) return;
+      if (event.key === null || event.key === READING_LIST_KEY) {
+        setReadingList(parseReadingList(store.getItem(READING_LIST_KEY), knownSlugs));
+      }
+      if (event.key === null || event.key === RECENT_KEY) {
+        setRecentlyViewed(parseRecent(store.getItem(RECENT_KEY), knownSlugs));
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, [store, persistent]);
 
   const getStatus = useCallback(
     (slug: string) => readingList.find((entry) => entry.slug === slug)?.status,
@@ -67,13 +96,22 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     () => ({
       readingList,
       recentlyViewed,
-      storageAvailable: persistent,
+      storageAvailable: persistent && !persistFailed,
       getStatus,
       setStatus,
       removeFromList,
       recordVisit,
     }),
-    [readingList, recentlyViewed, persistent, getStatus, setStatus, removeFromList, recordVisit],
+    [
+      readingList,
+      recentlyViewed,
+      persistent,
+      persistFailed,
+      getStatus,
+      setStatus,
+      removeFromList,
+      recordVisit,
+    ],
   );
 
   return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>;

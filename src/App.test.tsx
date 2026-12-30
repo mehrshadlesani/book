@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { books } from './data/books';
@@ -7,6 +7,7 @@ import { renderApp } from './test/renderApp';
 
 const location = () => screen.getByTestId('location').textContent;
 const primaryNav = () => screen.getByRole('navigation', { name: 'Primary' });
+const catalogueSummary = () => screen.getByTestId('catalogue-summary');
 
 describe('home page', () => {
   it('presents the catalogue, the featured book, and category links', () => {
@@ -39,14 +40,14 @@ describe('catalogue', () => {
     renderApp(['/catalogue']);
 
     expect(document.title).toBe('Catalogue — Quire');
-    expect(screen.getByRole('status')).toHaveTextContent('All 49 books');
+    expect(catalogueSummary()).toHaveTextContent('All 49 books');
 
     const search = screen.getByLabelText('Search titles & authors');
     await user.type(search, 'woolf');
 
     expect(search).toHaveValue('woolf');
     expect(location()).toBe('/catalogue?q=woolf');
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 2 of 49 books');
+    expect(catalogueSummary()).toHaveTextContent('Showing 2 of 49 books');
     expect(screen.getByRole('link', { name: /Mrs Dalloway/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /A Room of One.s Own/ })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /The Great Gatsby/ })).not.toBeInTheDocument();
@@ -64,7 +65,7 @@ describe('catalogue', () => {
     await user.type(search, 'great');
     expect(search).toHaveValue('the great');
     expect(location()).toBe('/catalogue?q=the+great');
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 1 of 49 books');
+    expect(catalogueSummary()).toHaveTextContent('Showing 1 of 49 books');
     expect(screen.getByRole('link', { name: /The Great Gatsby/ })).toBeInTheDocument();
   });
 
@@ -73,8 +74,15 @@ describe('catalogue', () => {
     expect(screen.getByLabelText('Search titles & authors')).toHaveValue('woolf');
     expect(screen.getByRole('button', { name: /^Ideas/ })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByLabelText('Sort by')).toHaveValue('title');
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 1 of 49 books');
+    expect(catalogueSummary()).toHaveTextContent('Showing 1 of 49 books');
     expect(screen.getByRole('link', { name: /A Room of One.s Own/ })).toBeInTheDocument();
+  });
+
+  it('treats a whitespace-only query in the URL as no search at all', () => {
+    renderApp(['/catalogue?q=%20%20']);
+    expect(screen.getByLabelText('Search titles & authors')).toHaveValue('');
+    expect(catalogueSummary()).toHaveTextContent('All 49 books');
+    expect(screen.queryByRole('button', { name: 'Clear all filters' })).not.toBeInTheDocument();
   });
 
   it('falls back to defaults for invalid URL parameters', () => {
@@ -84,7 +92,7 @@ describe('catalogue', () => {
       'true',
     );
     expect(screen.getByLabelText('Sort by')).toHaveValue('curated');
-    expect(screen.getByRole('status')).toHaveTextContent('All 49 books');
+    expect(catalogueSummary()).toHaveTextContent('All 49 books');
   });
 
   it('clears the search from the clear button', async () => {
@@ -93,7 +101,7 @@ describe('catalogue', () => {
     await user.click(screen.getByRole('button', { name: 'Clear search' }));
     expect(screen.getByLabelText('Search titles & authors')).toHaveValue('');
     expect(location()).toBe('/catalogue');
-    expect(screen.getByRole('status')).toHaveTextContent('All 49 books');
+    expect(catalogueSummary()).toHaveTextContent('All 49 books');
     expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument();
   });
 
@@ -107,7 +115,7 @@ describe('catalogue', () => {
       screen.getByRole('heading', { level: 1, name: 'Every book, side by side.' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Fiction/ })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 12 of 49 books');
+    expect(catalogueSummary()).toHaveTextContent('Showing 12 of 49 books');
     expect(screen.getByRole('link', { name: /The Great Gatsby/ })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /^Ariel/ })).not.toBeInTheDocument();
   });
@@ -120,12 +128,12 @@ describe('catalogue', () => {
     await user.click(poetry);
     expect(poetry).toHaveAttribute('aria-pressed', 'true');
     expect(location()).toBe('/catalogue?category=poetry');
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 8 of 49 books');
+    expect(catalogueSummary()).toHaveTextContent('Showing 8 of 49 books');
 
     await user.click(poetry);
     expect(poetry).toHaveAttribute('aria-pressed', 'false');
     expect(location()).toBe('/catalogue');
-    expect(screen.getByRole('status')).toHaveTextContent('All 49 books');
+    expect(catalogueSummary()).toHaveTextContent('All 49 books');
   });
 
   it('sorts results and reflects the choice in the URL', async () => {
@@ -152,7 +160,7 @@ describe('catalogue', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: 'Nothing on this shelf.' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 0 of 49 books');
+    expect(catalogueSummary()).toHaveTextContent('Showing 0 of 49 books');
 
     await user.click(screen.getByRole('button', { name: 'Search every shelf' }));
     expect(screen.getByRole('button', { name: /^All books/ })).toHaveAttribute(
@@ -166,7 +174,7 @@ describe('catalogue', () => {
     expect(screen.getByLabelText('Search titles & authors')).toHaveValue('');
     expect(screen.getByLabelText('Sort by')).toHaveValue('oldest');
     expect(location()).toBe('/catalogue?sort=oldest');
-    expect(screen.getByRole('status')).toHaveTextContent('All 49 books');
+    expect(catalogueSummary()).toHaveTextContent('All 49 books');
   });
 });
 
@@ -214,7 +222,7 @@ describe('book detail', () => {
     await user.click(back);
     expect(location()).toBe('/catalogue?q=woolf');
     expect(screen.getByLabelText('Search titles & authors')).toHaveValue('woolf');
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 2 of 49 books');
+    expect(catalogueSummary()).toHaveTextContent('Showing 2 of 49 books');
   });
 
   it('shows an inline not-found message for an unknown slug', () => {
@@ -299,7 +307,7 @@ describe('reading list', () => {
     const tabs = screen.getByRole('navigation', { name: 'Filter by status' });
     expect(within(tabs).getByRole('link', { name: 'Finished 1' })).toHaveAttribute(
       'aria-current',
-      'page',
+      'true',
     );
     expect(within(tabs).getByRole('link', { name: 'Want to read 2' })).toBeInTheDocument();
 
@@ -312,6 +320,64 @@ describe('reading list', () => {
     expect(within(primaryNav()).getByRole('link', { name: /Reading list/ })).toHaveTextContent(
       '3 saved',
     );
+  });
+
+  it('adopts another tab’s saved books instead of overwriting them', async () => {
+    const user = userEvent.setup();
+    window.localStorage.setItem(
+      'quire.reading-list.v1',
+      JSON.stringify([{ slug: 'beloved', status: 'want', addedAt: 1, updatedAt: 1 }]),
+    );
+    renderApp(['/reading-list']);
+    expect(screen.getByRole('heading', { level: 2, name: 'Beloved' })).toBeInTheDocument();
+
+    // Another tab adds Mrs Dalloway; the browser delivers a storage event.
+    window.localStorage.setItem(
+      'quire.reading-list.v1',
+      JSON.stringify([
+        { slug: 'beloved', status: 'want', addedAt: 1, updatedAt: 1 },
+        { slug: 'mrs-dalloway', status: 'want', addedAt: 2, updatedAt: 2 },
+      ]),
+    );
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: 'quire.reading-list.v1',
+          storageArea: window.localStorage,
+        }),
+      );
+    });
+    expect(screen.getByRole('heading', { level: 2, name: 'Mrs Dalloway' })).toBeInTheDocument();
+
+    // Editing here must not drop the book the other tab added.
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Status for Beloved' }),
+      'finished',
+    );
+    const stored = JSON.parse(window.localStorage.getItem('quire.reading-list.v1') ?? '[]') as {
+      slug: string;
+      status: string;
+    }[];
+    expect(stored.map((entry) => entry.slug)).toEqual(['beloved', 'mrs-dalloway']);
+    expect(stored.find((entry) => entry.slug === 'beloved')?.status).toBe('finished');
+  });
+
+  it('moves focus to the empty heading when a status change empties a filtered view', async () => {
+    const user = userEvent.setup();
+    window.localStorage.setItem(
+      'quire.reading-list.v1',
+      JSON.stringify([{ slug: 'beloved', status: 'want', addedAt: 1, updatedAt: 1 }]),
+    );
+    renderApp(['/reading-list?status=want']);
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Status for Beloved' }),
+      'finished',
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Nothing under “Want to read” yet.' }),
+    ).toHaveFocus();
   });
 
   it('shows an empty filtered view when nothing has that status yet', async () => {
@@ -347,6 +413,20 @@ describe('reading list', () => {
     });
     const user = userEvent.setup();
     renderApp(['/books/beloved']);
+
+    await user.click(screen.getByRole('radio', { name: 'Reading' }));
+    await user.click(within(primaryNav()).getByRole('link', { name: /Reading list/ }));
+
+    expect(screen.getByText(/blocking local storage/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Beloved' })).toBeInTheDocument();
+  });
+
+  it('warns and keeps working if storage starts failing mid-session', async () => {
+    const user = userEvent.setup();
+    renderApp(['/books/beloved']);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('quota exceeded');
+    });
 
     await user.click(screen.getByRole('radio', { name: 'Reading' }));
     await user.click(within(primaryNav()).getByRole('link', { name: /Reading list/ }));

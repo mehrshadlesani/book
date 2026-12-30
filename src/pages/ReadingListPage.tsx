@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { BookCover } from '../components/BookCover';
 import { formatYear, getBookBySlug, getCategory } from '../lib/catalog';
@@ -37,13 +37,26 @@ export function ReadingListPage() {
   const visible =
     activeStatus === 'all' ? saved : saved.filter((row) => row.entry.status === activeStatus);
   const activeLabel = activeStatus === 'all' ? null : statusLabel(activeStatus);
+  const emptyHeadingRef = useRef<HTMLHeadingElement>(null);
+  const refocusOnEmpty = useRef(false);
+
+  // A status change or removal can make the row — and the control that had
+  // focus — disappear. Once the empty state renders, move focus to its heading
+  // so keyboard users are not dropped back onto <body>.
+  useEffect(() => {
+    if (visible.length > 0 || !refocusOnEmpty.current) return;
+    refocusOnEmpty.current = false;
+    emptyHeadingRef.current?.focus();
+  }, [visible.length]);
 
   const handleStatusChange = (slug: string, title: string, next: ReadingStatus) => {
+    refocusOnEmpty.current = true;
     setStatus(slug, next);
     setAnnouncement(`${title} marked as “${statusLabel(next)}”.`);
   };
 
   const handleRemove = (slug: string, title: string) => {
+    refocusOnEmpty.current = true;
     removeFromList(slug);
     setAnnouncement(`Removed ${title} from your reading list.`);
   };
@@ -61,8 +74,8 @@ export function ReadingListPage() {
 
       {!storageAvailable && (
         <p className="notice reading-list__notice" role="status">
-          This browser is blocking local storage, so your list will disappear when you close the
-          tab. Everything still works for this visit.
+          This browser is blocking local storage, or it is full, so your list will disappear when
+          you close the tab. Everything still works for this visit.
         </p>
       )}
 
@@ -71,14 +84,16 @@ export function ReadingListPage() {
       </p>
 
       {saved.length === 0 ? (
-        <div className="reading-empty">
+        <div className="empty-state reading-empty">
           <p className="eyebrow">Nothing saved yet</p>
-          <h2 className="reading-empty__title">Your reading list is empty.</h2>
-          <p className="serif-lead reading-empty__lead">
+          <h2 ref={emptyHeadingRef} tabIndex={-1} className="empty-state__title">
+            Your reading list is empty.
+          </h2>
+          <p className="serif-lead empty-state__lead">
             Open any book and choose “Want to read”, “Reading”, or “Finished” — it will wait for you
             here.
           </p>
-          <div className="reading-empty__actions">
+          <div className="empty-state__actions">
             <Link className="btn btn--primary" to="/catalogue">
               Find something to read
             </Link>
@@ -90,7 +105,7 @@ export function ReadingListPage() {
             <Link
               to="/reading-list"
               className={`status-tab${activeStatus === 'all' ? ' is-active' : ''}`}
-              aria-current={activeStatus === 'all' ? 'page' : undefined}
+              aria-current={activeStatus === 'all' ? 'true' : undefined}
             >
               All <span className="status-tab__count">{saved.length}</span>
             </Link>
@@ -99,7 +114,7 @@ export function ReadingListPage() {
                 key={status.id}
                 to={`/reading-list?status=${status.id}`}
                 className={`status-tab${activeStatus === status.id ? ' is-active' : ''}`}
-                aria-current={activeStatus === status.id ? 'page' : undefined}
+                aria-current={activeStatus === status.id ? 'true' : undefined}
               >
                 {status.label} <span className="status-tab__count">{counts[status.id]}</span>
               </Link>
@@ -107,14 +122,14 @@ export function ReadingListPage() {
           </nav>
 
           {visible.length === 0 ? (
-            <div className="reading-empty reading-empty--filter">
-              <h2 className="reading-empty__title">
+            <div className="empty-state reading-empty reading-empty--filter">
+              <h2 ref={emptyHeadingRef} tabIndex={-1} className="empty-state__title">
                 Nothing under “{activeLabel ?? 'All'}” yet.
               </h2>
-              <p className="serif-lead reading-empty__lead">
+              <p className="serif-lead empty-state__lead">
                 Switch a book’s status on its own page, or look at everything you’ve saved.
               </p>
-              <div className="reading-empty__actions">
+              <div className="empty-state__actions">
                 <Link className="btn btn--secondary" to="/reading-list">
                   Show all saved books
                 </Link>
