@@ -67,7 +67,7 @@ export function BookDetailPage() {
   )}`;
 
   return (
-    <article className="book-detail">
+    <div className="book-detail">
       <div className="container">
         <nav className="book-detail__back" aria-label="Back to browsing">
           <Link className="back-link" to={backTo}>
@@ -76,7 +76,7 @@ export function BookDetailPage() {
           </Link>
         </nav>
 
-        <div className="book-detail__grid">
+        <article className="book-detail__grid">
           <div className="book-detail__cover">
             <BookCover book={book} />
           </div>
@@ -175,7 +175,7 @@ export function BookDetailPage() {
               </a>
             </p>
           </div>
-        </div>
+        </article>
 
         {related.length > 0 && (
           <section className="book-detail__related" aria-labelledby="related-title">
@@ -193,12 +193,12 @@ export function BookDetailPage() {
             </header>
             <div className="related-grid">
               {related.map((item) => (
-                <BookCard key={item.slug} book={item} />
+                <BookCard key={item.slug} book={item} fromSearch={fromSearch} />
               ))}
             </div>
           </section>
         )}
       </div>
-    </article>
+    </div>
   );
 }

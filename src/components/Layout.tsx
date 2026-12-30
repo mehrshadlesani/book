@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { books } from '../data/books';
 import { useLibrary } from '../lib/libraryContext';
 import '../styles/layout.css';
 
@@ -65,11 +66,11 @@ export function Layout() {
               Quire<span className="wordmark__mark" aria-hidden="true">.</span>
             </p>
             <p className="site-footer__tagline">
-              A curated book catalogue. Forty-nine books, chosen by hand, described plainly.
+              A curated book catalogue. {books.length} books, chosen by hand, described plainly.
             </p>
           </div>
           <nav className="site-footer__col" aria-label="Footer">
-            <h2 className="eyebrow">Browse</h2>
+            <p className="eyebrow">Browse</p>
             <Link className="site-footer__link" to="/catalogue">
               Catalogue
             </Link>
@@ -81,7 +82,7 @@ export function Layout() {
             </Link>
           </nav>
           <div className="site-footer__col">
-            <h2 className="eyebrow">Colophon</h2>
+            <p className="eyebrow">Colophon</p>
             <p>
               Set in Fraunces, Newsreader, and Inter (SIL Open Font License). Covers are original
               typographic designs.

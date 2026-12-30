@@ -47,7 +47,7 @@
 
 .reading-row {
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
+  grid-template-columns: 6rem minmax(0, 1fr);
   column-gap: var(--space-4);
   row-gap: var(--space-3);
   align-items: start;
@@ -135,7 +135,7 @@
 
 @media (min-width: 720px) {
   .reading-row {
-    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
     align-items: center;
     column-gap: var(--space-5);
     padding-block: var(--space-5);
@@ -152,40 +152,14 @@
   }
 }
 
-/* Empty states */
-
-.reading-empty {
-  max-width: 36rem;
-  padding-block: var(--space-8) var(--space-6);
-}
+/* Empty states (shared rules live in base.css) */
 
 .reading-empty--filter {
   padding-top: var(--space-7);
 }
 
-.reading-empty__title {
-  margin-top: var(--space-3);
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 500;
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
-  text-wrap: balance;
-}
-
-.reading-empty--filter .reading-empty__title {
+.reading-empty--filter .empty-state__title {
   margin-top: 0;
-}
-
-.reading-empty__lead {
-  margin-top: var(--space-3);
-}
-
-.reading-empty__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-5);
 }
 
 .reading-list__note {

@@ -108,8 +108,8 @@ export function CataloguePage() {
           <p className="eyebrow">The catalogue</p>
           <h1 className="page-title">Every book, side by side.</h1>
           <p className="serif-lead page-intro__lead">
-            Forty-nine books across six shelves. Search by title or author, narrow to a shelf, and
-            sort the way you like to browse.
+            {books.length} books across {categories.length} shelves. Search by title or author,
+            narrow to a shelf, and sort the way you like to browse.
           </p>
         </header>
 
@@ -238,13 +238,13 @@ export function CataloguePage() {
             ))}
           </div>
         ) : (
-          <div className="catalogue-empty">
+          <div className="empty-state">
             <p className="eyebrow">No results</p>
-            <h2 className="catalogue-empty__title">Nothing on this shelf.</h2>
-            <p className="serif-lead catalogue-empty__lead">
+            <h2 className="empty-state__title">Nothing on this shelf.</h2>
+            <p className="serif-lead empty-state__lead">
               Try a shorter search, check the spelling, or look across every shelf.
             </p>
-            <div className="catalogue-empty__actions">
+            <div className="empty-state__actions">
               {filters.category !== ALL_CATEGORIES && (
                 <button
                   type="button"

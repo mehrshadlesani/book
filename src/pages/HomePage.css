@@ -1,9 +1,7 @@
 .home-hero {
   padding-block: var(--space-8) var(--space-9);
   border-bottom: var(--border);
-  background:
-    radial-gradient(64rem 28rem at 88% -12%, rgba(36, 76, 58, 0.07), transparent 62%),
-    linear-gradient(to bottom, #f1efe8 0%, var(--paper) 82%);
+  background: linear-gradient(to bottom, var(--paper-deep) 0%, var(--paper) 82%);
 }
 
 .home-hero__grid {

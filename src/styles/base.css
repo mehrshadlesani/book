@@ -197,6 +197,9 @@ a {
 }
 
 .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
   color: var(--brand);
   font-weight: 500;
   text-decoration: underline;
@@ -210,10 +213,32 @@ a {
   text-decoration-color: currentColor;
 }
 
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--brand) 35%, transparent);
+  text-underline-offset: 0.22em;
+  transition: var(--transition-colors);
+}
+
+.link-button:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
 .arrow-link {
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
+  min-height: 1.75rem;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--brand);
@@ -230,6 +255,34 @@ a {
 
 .arrow-link:hover .arrow-link__arrow {
   transform: translateX(3px);
+}
+
+/* Shared empty state: catalogue with no results, reading list with nothing saved */
+
+.empty-state {
+  max-width: 36rem;
+  padding-block: var(--space-8) var(--space-6);
+}
+
+.empty-state__title {
+  margin-top: var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+}
+
+.empty-state__lead {
+  margin-top: var(--space-3);
+}
+
+.empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
 }
 
 /* Visually hidden until focused programmatic targets, e.g. <main> */

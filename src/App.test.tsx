@@ -18,9 +18,10 @@ describe('home page', () => {
     expect(document.title).toBe('Quire — A curated book catalogue');
 
     const featured = screen.getByRole('complementary', { name: 'Featured book' });
-    expect(within(featured).getByRole('link')).toHaveAttribute(
-      'href',
-      '/books/the-remains-of-the-day',
+    const featuredLink = within(featured).getByRole('link');
+    expect(featuredLink).toHaveAttribute('href', '/books/the-remains-of-the-day');
+    expect(featuredLink).toHaveAccessibleName(
+      'Read the note on The Remains of the Day by Kazuo Ishiguro',
     );
 
     expect(
@@ -31,6 +32,17 @@ describe('home page', () => {
       '/catalogue?category=poetry',
     );
     expect(screen.queryByRole('heading', { name: 'Where you left off' })).not.toBeInTheDocument();
+  });
+
+  it('puts shelf book cards one heading level below their shelf title', () => {
+    renderApp(['/']);
+    const shelf = screen
+      .getByRole('heading', { level: 3, name: 'Starting points' })
+      .closest('section');
+    expect(shelf).not.toBeNull();
+    expect(
+      within(shelf!).getByRole('heading', { level: 4, name: 'The Great Gatsby' }),
+    ).toBeInTheDocument();
   });
 });
 
@@ -223,6 +235,24 @@ describe('book detail', () => {
     expect(location()).toBe('/catalogue?q=woolf');
     expect(screen.getByLabelText('Search titles & authors')).toHaveValue('woolf');
     expect(catalogueSummary()).toHaveTextContent('Showing 2 of 49 books');
+  });
+
+  it('keeps the back-to-results link when moving on to a related book', async () => {
+    const user = userEvent.setup();
+    renderApp(['/catalogue?q=woolf']);
+    await user.click(screen.getByRole('link', { name: /Mrs Dalloway/ }));
+
+    const related = screen.getByRole('region', { name: 'More from Fiction' });
+    const firstRelatedLink = within(related)
+      .getAllByRole('heading', { level: 3 })[0]
+      .closest('a');
+    expect(firstRelatedLink).not.toBeNull();
+    await user.click(firstRelatedLink!);
+
+    expect(screen.getByRole('link', { name: 'Back to results' })).toHaveAttribute(
+      'href',
+      '/catalogue?q=woolf',
+    );
   });
 
   it('shows an inline not-found message for an unknown slug', () => {

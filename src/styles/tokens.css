@@ -1,17 +1,19 @@
 /* Quire design tokens
    Breakpoints (used directly in media queries, listed once for reference):
-   sm 480px · md 720px · lg 960px · xl 1200px */
+   sm 480px · header 640px · md 720px · lg 960px */
 
 :root {
   color-scheme: light;
 
   /* Colour — warm paper, deep ink, two restrained accents */
   --paper: #f8f7f4;
+  --paper-deep: #f1efe8;
   --surface: #ffffff;
   --wash: #efede6;
   --ink: #202522;
   --ink-soft: #3a413c;
   --muted: #626861;
+  --ink-faint: #758c81;
   --brand: #244c3a;
   --brand-deep: #18362a;
   --accent: #a64b32;

@@ -10,18 +10,19 @@ import './HomePage.css';
 
 const categoryCounts = countByCategory(books);
 const featuredBook = getBookBySlug(featuredSlug);
+const shelfSize = shelves[0]?.slugs.length ?? 0;
 
 const points = [
   {
-    title: 'Search as you type',
-    body: 'Results narrow with every letter you add. It looks at titles and authors only, and there is no hidden ranking behind the list.',
+    title: 'Search that keeps up',
+    body: 'Results narrow with every letter you type, matching titles and authors only — there is no hidden ranking behind the list.',
   },
   {
-    title: 'Views you can share',
-    body: 'Search, shelf, and sort order live in the address bar, so any view of the catalogue can be bookmarked or passed along as it stands.',
+    title: 'A view you can pass along',
+    body: 'Search, shelf, and sort order live in the address bar, so any view of the catalogue can be bookmarked or sent as it stands.',
   },
   {
-    title: 'A list that stays private',
+    title: 'A list that stays yours',
     body: 'Mark books as want to read, reading, or finished. The list is kept in this browser and nowhere else — no account, no tracking.',
   },
 ];
@@ -48,9 +49,9 @@ export function HomePage() {
               Books worth keeping close.
             </h1>
             <p className="serif-lead home-hero__lead">
-              Quire is a small, opinionated catalogue: forty-nine books on six shelves, chosen one
-              at a time and described in plain language. No ratings, no sales charts — just the
-              case for each book.
+              Quire is a small, opinionated catalogue: {books.length} books on {categories.length}{' '}
+              shelves, chosen one at a time and described in plain language. No ratings, no sales
+              charts — just the case for each book.
             </p>
             <div className="home-hero__actions">
               <Link className="btn btn--primary" to="/catalogue">
@@ -67,7 +68,11 @@ export function HomePage() {
               <p className="eyebrow" id="featured-title">
                 Featured book
               </p>
-              <Link className="home-featured__card" to={`/books/${featuredBook.slug}`}>
+              <Link
+                className="home-featured__card"
+                to={`/books/${featuredBook.slug}`}
+                aria-label={`Read the note on ${featuredBook.title} by ${featuredBook.author}`}
+              >
                 <span className="home-featured__cover">
                   <BookCover book={featuredBook} />
                 </span>
@@ -97,7 +102,9 @@ export function HomePage() {
                 Where to start, depending on the evening
               </h2>
             </div>
-            <p className="section-head__note">Three short lists, four books each.</p>
+            <p className="section-head__note">
+              {shelves.length} short lists, {shelfSize} books each.
+            </p>
           </header>
           <div className="home-shelves">
             {shelves.map((shelf) => (
@@ -111,7 +118,7 @@ export function HomePage() {
                 <div className="shelf__grid">
                   {shelf.slugs.flatMap((slug) => {
                     const book = getBookBySlug(slug);
-                    return book ? [<BookCard key={book.slug} book={book} />] : [];
+                    return book ? [<BookCard key={book.slug} book={book} headingLevel={4} />] : [];
                   })}
                 </div>
               </section>
@@ -147,7 +154,7 @@ export function HomePage() {
             <div>
               <p className="eyebrow">Browse by subject</p>
               <h2 id="categories-title" className="section-head__title">
-                Six shelves, {books.length} books
+                {categories.length} shelves, {books.length} books
               </h2>
             </div>
             <Link className="arrow-link" to="/catalogue">
@@ -175,9 +182,9 @@ export function HomePage() {
         <div className="container">
           <header className="section-head">
             <div>
-              <p className="eyebrow">Built for browsing</p>
+              <p className="eyebrow">How Quire works</p>
               <h2 id="points-title" className="section-head__title">
-                A catalogue you can actually use
+                Notes, shelves, and a list of your own.
               </h2>
             </div>
           </header>
